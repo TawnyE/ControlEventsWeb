@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Docs | ControlEvents</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap"
+        rel="stylesheet">
+
+    <!-- PrismJS for Syntax Highlighting -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-yaml.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+        }
+
+        code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .glass-panel {
+            background: rgba(20, 20, 25, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .sidebar-item.active {
+            background: rgba(243, 156, 18, 0.15);
+            border-left: 3px solid #f39c12;
+            color: #fff;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #f39c12;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Mobile Menu Transition */
+        #mobile-menu {
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .mobile-hidden {
+            transform: translateX(-100%);
+        }
+
+        .mobile-visible {
+            transform: translateX(0);
+        }
+
+        /* Alert Boxes */
+        .alert-box {
+            border-left-width: 4px;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .alert-info {
+            border-color: #3498db;
+            background-color: rgba(52, 152, 219, 0.1);
+        }
+
+        .alert-warning {
+            border-color: #f1c40f;
+            background-color: rgba(241, 196, 15, 0.1);
+        }
+
+        .alert-danger {
+            border-color: #e74c3c;
+            background-color: rgba(231, 76, 60, 0.1);
+        }
+    </style>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        control: '#e74c3c',
+                        events: '#f39c12',
+                        dark: '#0a0a0a',
+                        darker: '#050505'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-dark text-gray-300 h-screen overflow-hidden flex flex-col">
+
+    <!-- Navbar -->
+    <nav
+        class="w-full h-16 border-b border-gray-800 bg-darker flex justify-between items-center px-4 md:px-6 z-50 shrink-0">
+        <div class="flex items-center gap-4">
+            <!-- Mobile Menu Button -->
+            <button onclick="toggleMobileMenu()"
+                class="md:hidden text-gray-400 hover:text-white text-xl focus:outline-none">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <a href="index.html" class="text-xl font-bold tracking-tighter hover:opacity-80 transition">
+                <span class="text-white">Control</span><span class="text-events">Events</span> <span
+                    class="text-xs text-gray-500 bg-gray-800 px-2 py-0.5 rounded ml-2">DOCS v2.0</span>
+            </a>
+        </div>
+
+        <div class="flex gap-4 items-center">
+            <div class="relative hidden md:block">
+                <i class="fa-solid fa-search absolute left-3 top-3 text-gray-500"></i>
+                <input type="text" id="globalSearch" placeholder="Search docs..."
+                    class="bg-gray-900 border border-gray-700 rounded-lg pl-10 pr-4 py-2 text-sm focus:outline-none focus:border-events w-64 transition placeholder-gray-600 text-gray-300">
+            </div>
+            <a href="index.html"
+                class="text-sm font-semibold text-gray-400 hover:text-white transition hidden md:block">Back to Home</a>
+        </div>
+    </nav>
+
+    <!-- Main Layout -->
+    <div class="flex flex-1 overflow-hidden relative">
+
+        <!-- Sidebar (Desktop) -->
+        <aside class="w-64 bg-darker border-r border-gray-800 overflow-y-auto flex-shrink-0 hidden md:block">
+            <div class="p-4" id="desktop-sidebar-content">
+                <!-- Content injected via JS -->
+            </div>
+        </aside>
+
+        <!-- Sidebar (Mobile Overlay) -->
+        <div id="mobile-menu"
+            class="fixed inset-0 z-40 bg-darker/95 backdrop-blur-xl mobile-hidden md:hidden flex flex-col pt-16">
+            <div class="p-6 overflow-y-auto flex-1" id="mobile-sidebar-content">
+                <!-- Content injected via JS -->
+            </div>
+            <button onclick="toggleMobileMenu()"
+                class="absolute top-4 right-4 text-gray-400 hover:text-white text-2xl p-2">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Content Area -->
+        <main class="flex-1 overflow-y-auto p-4 md:p-8 relative scroll-smooth" id="content-area">
+            <!-- Dynamic Content Injected Here -->
+        </main>
+
+    </div>
+
+    <!-- Data & Scripts -->
+    <script>
+        // --- Navigation Structure ---
+        const navStructure = [
+            {
+                category: "Getting Started",
+                items: [
+                    { id: "intro", label: "Introduction", icon: "fa-solid fa-house" },
+                    { id: "install", label: "Installation", icon: "fa-solid fa-download" },
+                    { id: "first-script", label: "Your First Script", icon: "fa-solid fa-scroll" },
+                    { id: "best-practices", label: "Best Practices", icon: "fa-solid fa-check-double" }
+                ]
+            },
+            {
+                category: "Reference Guide",
+                items: [
+                    { id: "commands", label: "Commands", icon: "fa-solid fa-terminal" },
+                    { id: "triggers", label: "Event Triggers", icon: "fa-solid fa-bolt" },
+                    { id: "actions", label: "All Actions", icon: "fa-solid fa-list-check" },
+                    { id: "variables", label: "Variables", icon: "fa-solid fa-dollar-sign" },
+                    { id: "flow-control", label: "Flow Control", icon: "fa-solid fa-code-branch" }
+                ]
+            },
+            {
+                category: "Advanced",
+                items: [
+                    { id: "world-gen", label: "World Generation", icon: "fa-solid fa-earth-americas" },
+                    { id: "timers", label: "Timers & Loops", icon: "fa-solid fa-clock" },
+                    { id: "pitfalls", label: "Common Pitfalls", icon: "fa-solid fa-triangle-exclamation" }
+                ]
+            },
+            {
+                category: "Examples",
+                items: [
+                    { id: "ex-uhc", label: "Example: UHC", icon: "fa-solid fa-skull" },
+                    { id: "ex-murder", label: "Example: Murder Mystery", icon: "fa-solid fa-magnifying-glass" },
+                    { id: "ex-lava", label: "Example: Lava Rising", icon: "fa-solid fa-fire" }
+                ]
+            }
+        ];
+
+        // --- Content Database ---
+        const pages = {
+            intro: `
+                <h1 class="text-3xl md:text-4xl font-bold text-white mb-6">Introduction</h1>
+                <p class="text-lg mb-6 leading-relaxed">ControlEvents is a revolutionary event engine for Minecraft servers. It allows you to script entire game modes without writing a single line of Java. From simple automated messages to complex mini-games like UHC or Murder Mystery, ControlEvents handles it all.</p>
+                
+                <div class="alert-box alert-info">
+                    <strong class="text-blue-400">Note:</strong> ControlEvents uses a custom scripting language (<code>.ce</code>) designed to be human-readable. It is strictly indentation-based (4 spaces).
+                </div>
+
+                <h3 class="text-xl font-bold text-white mt-8 mb-4">What can it do?</h3>
+                <ul class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <li class="glass-panel p-4 rounded-lg border-l-4 border-green-500">
+                        <strong class="text-white block mb-1">World Management</strong>
+                        <span class="text-gray-400 text-sm">Create void worlds, handle borders, and find safe spawns automatically.</span>
+                    </li>
+                    <li class="glass-panel p-4 rounded-lg border-l-4 border-blue-500">
+                        <strong class="text-white block mb-1">Game Logic</strong>
+                        <span class="text-gray-400 text-sm">Handle player deaths, damage, joining, and quitting with custom logic.</span>
+                    </li>
+                    <li class="glass-panel p-4 rounded-lg border-l-4 border-purple-500">
+                        <strong class="text-white block mb-1">Timers</strong>
+                        <span class="text-gray-400 text-sm">Run recurring tasks (e.g., shrinking borders, rising lava) effortlessly.</span>
+                    </li>
+                    <li class="glass-panel p-4 rounded-lg border-l-4 border-orange-500">
+                        <strong class="text-white block mb-1">Kits & Custom Items</strong>
+                        <span class="text-gray-400 text-sm">Define kits in config and distribute them dynamically via scripts.</span>
+                    </li>
+                </ul>
+            `,
+            install: `
+                <h1 class="text-3xl md:text-4xl font-bold text-white mb-6">Installation</h1>
+                
+                <h3 class="text-xl font-bold text-white mb-4">Prerequisites</h3>
+                <ul class="list-disc list-inside text-gray-400 mb-6 space-y-2">
+                    <li>A Minecraft server running <strong>Paper, Spigot, or Purpur</strong> (1.20+ recommended).</li>
+                    <li><strong>Java 17</strong> or higher installed on the host machine.</li>
+                </ul>
+
+                <h3 class="text-xl font-bold text-white mb-4">Step-by-Step Guide</h3>
+                <div class="space-y-4">
+                    <div class="flex gap-4 items-start">
+                        <div class="bg-gray-800 w-8 h-8 rounded-full flex items-center justify-center font-bold text-events shrink-0">1</div>
+                        <div>
+                            <strong class="text-white block">Download the Plugin</strong>
+                            <p class="text-gray-400 text-sm">Get the <code>ControlEvents-1.0.jar</code> file from the releases page.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4 items-start">
+                        <div class="bg-gray-800 w-8 h-8 rounded-full flex items-center justify-center font-bold text-events shrink-0">2</div>
+                        <div>
+                            <strong class="text-white block">Install</strong>
+                            <p class="text-gray-400 text-sm">Place the jar file into your server's <code>/plugins/</code> directory.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4 items-start">
+                        <div class="bg-gray-800 w-8 h-8 rounded-full flex items-center justify-center font-bold text-events shrink-0">3</div>
+                        <div>
+                            <strong class="text-white block">First Launch</strong>
+                            <p class="text-gray-400 text-sm">Start your server completely. The plugin will create a <code>/plugins/ControlEvents/</code> folder.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4 items-start">
+                        <div class="bg-gray-800 w-8 h-8 rounded-full flex items-center justify-center font-bold text-events shrink-0">4</div>
+                        <div>
+                            <strong class="text-white block">Verify</strong>
+                            <p class="text-gray-400 text-sm">Run <code>/ce help</code> in-game or console. If you see the help menu, you are ready!</p>
+                        </div>
+                    </div>
+                </div>
+            `,
+            "first-script": `
+                <h1 class="text-3xl md:text-4xl font-bold text-white mb-6">Your First Script</h1>
+                <p class="mb-4">Let's create a simple script that announces an event and gives everyone a diamond.</p>
+
+                <h3 class="text-xl font-bold text-white mb-2">1. Create the File</h3>
+                <p class="text-gray-400 mb-4">Navigate to <code>/plugins/ControlEvents/scripts/</code> and create a file named <code>hello.ce</code>.</p>
+
+                <h3 class="text-xl font-bold text-white mb-2">2. Write the Code</h3>
+                <pre><code class="language-yaml"># This is a comment!
+on event start:
+    broadcast "&a&lHELLO WORLD! &7The event is starting!"
+    
+    # Wait for 3 seconds
+    wait 3 seconds
+    
+    broadcast "&eGiving items..."
+    execute command "give @a diamond 1"
+    
+    # Teleport everyone randomly
+    teleport all players randomly
+    broadcast "&bTeleported!"</code></pre>
+
+                <h3 class="text-xl font-bold text-white mt-6 mb-2">3. Run It</h3>
+                <p class="text-gray-400 mb-4">In game, run the command: <code class="bg-gray-900 px-2 py-1 rounded text-events">/ce start hello</code></p>
+                <div class="alert-box alert-warning">
+                    <strong class="text-yellow-400">Tip:</strong> You don't need to restart the server to update scripts! Just edit the file and run <code>/ce reload</code> or start the script again.
+                </div>
+            `,
+            "best-practices": `
+                <h1 class="text-3xl md:text-4xl font-bold text-white mb-6">Best Practices</h1>
+                
+                <h3 class="text-xl font-bold text-white mb-2">1. Indentation Matters</h3>
+                <p class="text-gray-400 mb-4">The engine uses <strong>4 spaces</strong> for indentation. Do not mix tabs and spaces, or the parser will fail.</p>
+                
+                <h3 class="text-xl font-bold text-white mb-2">2. Modularize</h3>
+                <p class="text-gray-400 mb-4">For complex games, split your logic into multiple files. Use <code>call script "other_script"</code> or timers to handle specific logic.</p>
+                <div class="bg-gray-900 p-4 rounded border border-gray-700 font-mono text-sm text-gray-400 mb-4">
+                    main.ce<br>
+                    ↳ setup_world.ce<br>
+                    ↳ distribute_kits.ce
+                </div>
+
+                <h3 class="text-xl font-bold text-white mb-2">3. Use Variables</h3>
+                <p class="text-gray-400 mb-4">Don't hardcode values. Use <code>set {border_size} to 100</code> at the start, so you can easily change it later.</p>
+            `,
+            commands: `
+                <h1 class="text-3xl md:text-4xl font-bold text-white mb-6">Command Reference</h1>
+                <p class="mb-6">Main command: <code>/ce</code> or <code>/controlevents</code></p>
+                
+                <div class="space-y-4">
+                    <div class="glass-panel p-4 rounded-lg border-l-4 border-events">
+                        <code class="text-xl font-bold text-white block mb-2">/ce help</code>
+                        <p class="text-gray-400">Shows the help menu.</p>
+                    </div>
+                    
+                    <div class="glass-panel p-4 rounded-lg border-l-4 border-events">
+                        <code class="text-xl font-bold text-white block mb-2">/ce start &lt;script&gt;</code>
+                        <p class="text-gray-400">Start an event script. Example: <code>/ce start uhc</code></p>
+                    </div>
+                    
+                    <div class="glass-panel p-4 rounded-lg border-l-4 border-events">
+                        <code class="text-xl font-bold text-white block mb-2">/ce join &lt;script&gt;</code>
+                        <p class="text-gray-400">Join a running event manually. (Used by <code>invite</code> action)</p>
+                    </div>
+
+                    <div class="glass-panel p-4 rounded-lg border-l-4 border-events">
+                        <code class="text-xl font-bold text-white block mb-2">/ce stop</code>
+                        <p class="text-gray-400">Force stop the current event.</p>
+                    </div>
+
+                    <div class="glass-panel p-4 rounded-lg border-l-4 border-events">
+                        <code class="text-xl font-bold text-white block mb-2">/ce generate &lt;name&gt; [size] [void]</code>
+                        <p class="text-gray-400">Pre-generate a world. <br>Example: <code>/ce generate arena 500 void</code></p>
+                    </div>
+                </div>
+            `,
+            triggers: `
+                <h1 class="text-3xl md:text-4xl font-bold text-white mb-6">Event Triggers</h1>
+                <p class="mb-6">Triggers define <em>when</em> code runs. A script file can contain multiple triggers.</p>
+
+                <div class="space-y-6">
+                    <div class="glass-panel p-6 rounded-xl">
+                        <h3 class="text-lg font-bold text-events mb-2">on event start</h3>
+                        <p class="text-gray-400 mb-2">Runs immediately when <code>/ce start</code> is executed.</p>
+                        <code class="text-sm bg-gray-900 px-2 py-1 rounded">No special variables.</code>
+                    </div>
+
+                    <div class="glass-panel p-6 rounded-xl">
+                        <h3 class="text-lg font-bold text-events mb-2">on event stop</h3>
+                        <p class="text-gray-400 mb-2">Runs when <code>/ce stop</code> is executed. Good for cleanup.</p>
+                    </div>
+
+                    <div class="glass-panel p-6 rounded-xl">
+                        <h3 class="text-lg font-bold text-events mb-2">on player join</h3>
+                        <p class="text-gray-400 mb-2">Runs when any player joins the server while the event is active.</p>
+                        <code class="text-sm bg-gray-900 px-2 py-1 rounded">Variables: {player}</code>
+                    </div>
+
+                    <div class="glass-panel p-6 rounded-xl">
+                        <h3 class="text-lg font-bold text-events mb-2">on player quit</h3>
+                        <p class="text-gray-400 mb-2">Runs when a participating player leaves.</p>
+                        <code class="text-sm bg-gray-900 px-2 py-1 rounded">Variables: {player}</code>
+                    </div>
+
+                    <div class="glass-panel p-6 rounded-xl">
+                        <h3 class="text-lg font-bold text-events mb-2">on player death</h3>
+                        <p class="text-gray-400 mb-2">Runs when a player dies.</p>
+                        <code class="text-sm bg-gray-900 px-2 py-1 rounded">Variables: {player} (the victim)</code>
+                    </div>
+                    
+                    <div class="glass-panel p-6 rounded-xl">
+                        <h3 class="text-lg font-bold text-events mb-2">on player damage</h3>
+                        <p class="text-gray-400 mb-2">Runs when a player takes damage. Can be cancelled.</p>
+                        <code class="text-sm bg-gray-900 px-2 py-1 rounded">Variables: {victim}, {player} (attacker, if present)</code>
+                        <div class="mt-2 text-sm text-red-400">Use 'cancel event' here to prevent damage.</div>
+                    </div>
+                </div>
+            `,
+            actions: `
+                <h1 class="text-3xl md:text-4xl font-bold text-white mb-6">Action Reference</h1>
+                <p class="mb-6">Every line inside a block is an action. Here is the complete list.</p>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm text-gray-300">
+                        <thead class="bg-gray-800 text-gray-500 uppercase font-bold text-xs">
+                            <tr>
+                                <th class="p-4">Syntax</th>
+                                <th class="p-4">Description</th>
+                                <th class="p-4">Example</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-800 bg-gray-900/50">
+                            <tr>
+                                <td class="p-4 font-mono text-events">broadcast "msg"</td>
+                                <td class="p-4">Send message to all.</td>
+                                <td class="p-4 font-mono">broadcast "&cHello!"</td>
+                            </tr>
+                            <tr>
+                                <td class="p-4 font-mono text-events">wait &lt;time&gt;</td>
+                                <td class="p-4">Pause execution.</td>
+                                <td class="p-4 font-mono">wait 5 seconds</td>
+                            </tr>
+                            <tr>
+                                <td class="p-4 font-mono text-events">create world "name" ...</td>
+                                <td class="p-4">Generate simple or void world.</td>
+                                <td class="p-4 font-mono">create world "arena" size 500 void</td>
+                            </tr>
+                            <tr>
+                                <td class="p-4 font-mono text-events">teleport &lt;who&gt; &lt;where&gt;</td>
+                                <td class="p-4">Move players.</td>
+                                <td class="p-4 font-mono">teleport all players randomly in "arena"</td>
+                            </tr>
+                            <tr>
+                                <td class="p-4 font-mono text-events">give kit "name" to &lt;who&gt;</td>
+                                <td class="p-4">Give a config-defined kit.</td>
+                                <td class="p-4 font-mono">give kit "starter" to all players</td>
+                            </tr>
+                             <tr>
+                                <td class="p-4 font-mono text-events">start timer "ID" ...</td>
+                                <td class="p-4">Loop a script periodically.</td>
+                                <td class="p-4 font-mono">start timer "lava" every 10 seconds run "lava_tick"</td>
+                            </tr>
+                            <tr>
+                                <td class="p-4 font-mono text-events">stop timer "ID"</td>
+                                <td class="p-4">Stop a running timer.</td>
+                                <td class="p-4 font-mono">stop timer "lava"</td>
+                            </tr>
+                            <tr>
+                                <td class="p-4 font-mono text-events">set {var} to &lt;val&gt;</td>
+                                <td class="p-4">Assign a variable.</td>
+                                <td class="p-4 font-mono">set {game_active} to true</td>
+                            </tr>
+                             <tr>
+                                <td class="p-4 font-mono text-events">add &lt;num&gt; to {var}</td>
+                                <td class="p-4">Math addition.</td>
+                                <td class="p-4 font-mono">add 1 to {count}</td>
+                            </tr>
+                            <tr>
+                                <td class="p-4 font-mono text-events">cancel event</td>
+                                <td class="p-4">Stop Minecraft event (e.g., damage).</td>
+                                <td class="p-4 font-mono">cancel event</td>
+                            </tr>
+                            <tr>
+                                <td class="p-4 font-mono text-events">invite players "msg"</td>
+                                <td class="p-4">Broadcast invite with Click-to-Join.</td>
+                                <td class="p-4 font-mono">invite players "&aEvent starting!"</td>
+                            </tr>
+                             <tr>
+                                <td class="p-4 font-mono text-events">set border to &lt;size&gt;</td>
+                                <td class="p-4">Set world border size.</td>
+                                <td class="p-4 font-mono">set border to 50 over 60 seconds</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            `,
+            variables: `
+                <h1 class="text-3xl md:text-4xl font-bold text-white mb-6">Variables</h1>
+                
+                <h3 class="text-xl font-bold text-white mb-2">Scope</h3>
+                <p class="text-gray-400 mb-6">Currently, all variables defined with <code>set {name} to value</code> are <strong>global</strong> for the current running script session. Access them anywhere with <code>{name}</code>.</p>
+
+                <h3 class="text-xl font-bold text-white mb-2">Special System Variables</h3>
+                <ul class="space-y-2 mb-6 text-sm">
+                    <li><code class="text-events">{player}</code> - The player involved in the event.</li>
+                    <li><code class="text-events">{victim}</code> - The victim in damage events.</li>
+                    <li><code class="text-events">{attacker}</code> - The attacker in damage events (aliased to {player}).</li>
+                </ul>
+
+                <h3 class="text-xl font-bold text-white mb-2">Random Player Selection</h3>
+                <p class="text-gray-400 mb-2">You can pick a random player for roles (e.g., Murder Mystery).</p>
+                <div class="glass-panel p-4 rounded font-mono text-sm text-green-400">
+                    set {murderer} to random player<br>
+                    broadcast "The murderer is {murderer}!"
+                </div>
+            `,
+            pitfalls: `
+                <h1 class="text-3xl md:text-4xl font-bold text-white mb-6">Common Pitfalls</h1>
+                
+                <div class="alert-box alert-danger">
+                    <h4 class="font-bold text-red-500 mb-1">Infinite Recursion</h4>
+                    <p class="text-gray-300 text-sm">Do not call a script that calls itself immediately without a <code>wait</code>. This will crash the script engine (and possibly the server).</p>
+                    <div class="mt-2 bg-black p-2 rounded text-xs font-mono text-gray-500">
+                        # BAD<br>
+                        call script "myself"<br><br>
+                        # GOOD<br>
+                        wait 1 second<br>
+                        call script "myself"
+                    </div>
+                </div>
+
+                <div class="alert-box alert-warning">
+                    <h4 class="font-bold text-yellow-500 mb-1">Variable Typoz</h4>
+                    <p class="text-gray-300 text-sm">Variables are case-sensitive. <code>{MyVar}</code> is not <code>{myvar}</code>.</p>
+                </div>
+                
+                <div class="alert-box alert-info">
+                    <h4 class="font-bold text-blue-500 mb-1">Event Cancellation</h4>
+                    <p class="text-gray-300 text-sm"><code>cancel event</code> only works in cancellable triggers like <code>on player damage</code>. Using it in <code>on event start</code> does nothing.</p>
+                </div>
+            `,
+            "ex-murder": `
+                <h1 class="text-3xl md:text-4xl font-bold text-white mb-6">Example: Murder Mystery</h1>
+                <p class="mb-4">A complete game logic script showing role assignment and damage handling.</p>
+                
+                <pre><code class="language-yaml">on event start:
+    broadcast "&c&lMURDER MYSTERY"
+    wait 5 seconds
+    
+    # Setup
+    create world "murder_map" size 100 void
+    teleport all players randomly in "murder_map"
+    
+    # Roles
+    set {murderer} to random player
+    set {detective} to random player
+    
+    # Retry if same player
+    if {detective} == {murderer}:
+         set {detective} to random player
+         
+    # Items
+    execute command "give {murderer} iron_sword"
+    execute command "give {detective} bow"
+    execute command "give {detective} arrow 64"
+    
+    set {game_active} to true
+    
+on player damage:
+    if {game_active} is not true:
+        cancel event
+        
+    # Prevent innocent PVP
+    if {player} is not {murderer}:
+        if {player} is not {detective}:
+            cancel event
+
+    # Murderer 1-hit kill
+    if {player} is {murderer}:
+        execute command "kill {victim}"</code></pre>
+            `
+        };
+
+        // --- Logic ---
+        function renderSidebar(containerId) {
+            const container = document.getElementById(containerId);
+            let html = '';
+
+            navStructure.forEach(section => {
+                html += `<div class="text-xs font-bold text-gray-500 uppercase mb-2 mt-4 tracking-wider px-2 sticky top-0 bg-darker z-10 py-1">${section.category}</div>`;
+                html += `<ul class="space-y-1 mb-2">`;
+                section.items.forEach(item => {
+                    html += `<li><button onclick="loadPage('${item.id}')" class="sidebar-item w-full text-left px-4 py-3 rounded-lg text-sm text-gray-400 hover:bg-white/5 hover:text-white transition flex items-center gap-3">
+                        <i class="${item.icon} w-5 text-center text-gray-500 transition-colors"></i> ${item.label}
+                    </button></li>`;
+                });
+                html += `</ul>`;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function loadPage(pageId) {
+            // Default to intro if not found (or partial match logic could go here)
+            const content = pages[pageId] || pages['intro'];
+            const contentArea = document.getElementById('content-area');
+
+            contentArea.innerHTML = `<div class="fade-in max-w-4xl mx-auto pb-24">${content}</div>`;
+            Prism.highlightAll();
+
+            // Update Sidebar State
+            document.querySelectorAll('.sidebar-item').forEach(el => {
+                el.classList.remove('active');
+                el.classList.remove('text-white');
+                el.querySelector('i').classList.remove('text-events');
+                el.querySelector('i').classList.add('text-gray-500');
+            });
+
+            const buttons = document.querySelectorAll(`button[onclick="loadPage('${pageId}')"]`);
+            buttons.forEach(btn => {
+                btn.classList.add('active');
+                btn.classList.add('text-white');
+                btn.querySelector('i').classList.remove('text-gray-500');
+                btn.querySelector('i').classList.add('text-events');
+            });
+
+            // Mobile menu close
+            const mobileMenu = document.getElementById('mobile-menu');
+            if (mobileMenu.classList.contains('mobile-visible')) {
+                toggleMobileMenu();
+            }
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            if (menu.classList.contains('mobile-hidden')) {
+                menu.classList.remove('mobile-hidden', 'hidden');
+                menu.classList.add('mobile-visible');
+            } else {
+                menu.classList.remove('mobile-visible');
+                menu.classList.add('mobile-hidden');
+                setTimeout(() => menu.classList.add('hidden'), 300);
+            }
+        }
+
+        // Initialize
+        renderSidebar('desktop-sidebar-content');
+        renderSidebar('mobile-sidebar-content');
+        loadPage('intro');
+
+    </script>
+</body>
+
+</html>
